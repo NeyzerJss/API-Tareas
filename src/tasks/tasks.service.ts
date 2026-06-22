@@ -1,14 +1,33 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Task } from './task.model'; // Importamos la interfaz que creaste
+import { Task } from './task.model';
+import { CreateTaskDto } from './dto/create-task.dto';
 
 @Injectable()
 export class TasksService {
-  // Aquí guardaremos las tareas temporalmente
   private tasks: Task[] = [];
+  private nextId = 1;
 
-  // Función para obtener todas las tareas
   getAllTasks(): Task[] {
     return this.tasks;
+  }
+
+  getTaskById(id: number): Task {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      throw new NotFoundException(`Tarea con id ${id} no encontrada`);
+    }
+    return task;
+  }
+
+  createTask(createTaskDto: CreateTaskDto): Task {
+    const newTask: Task = {
+      id: this.nextId++,
+      title: createTaskDto.title,
+      description: createTaskDto.description ?? '',
+      completed: false,
+    };
+    this.tasks.push(newTask);
+    return newTask;
   }
 
   completeTask(id: number): Task {
@@ -20,15 +39,12 @@ export class TasksService {
     return task;
   }
 
-  // Función para crear una tarea nueva
-  createTask(title: string, description: string): Task {
-    const newTask: Task = {
-      id: Date.now(), // Generamos un ID rápido
-      title: title,
-      description: description,
-      completed: false, // Por defecto no está completada
-    };
-    this.tasks.push(newTask);
-    return newTask;
+  uncompleteTask(id: number): Task {
+    const task = this.tasks.find((t) => t.id === id);
+    if (!task) {
+      throw new NotFoundException(`Tarea con id ${id} no encontrada`);
+    }
+    task.completed = false;
+    return task;
   }
 }
