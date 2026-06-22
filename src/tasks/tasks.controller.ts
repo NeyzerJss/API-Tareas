@@ -1,29 +1,41 @@
-import { Controller, Get, Post, Body } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Param,
+  Body,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { TasksService } from './tasks.service';
+import { CreateTaskDto } from './dto/create-task.dto';
 
-// Esto significa que la ruta base será localhost:3000/tasks
 @Controller('tasks')
 export class TasksController {
-  // Inyección de dependencias: Le damos el servicio al controlador
   constructor(private tasksService: TasksService) {}
 
-  // Cuando alguien entre a GET /tasks
   @Get()
   getAllTasks() {
     return this.tasksService.getAllTasks();
   }
 
-  // Cuando alguien envíe datos a POST /tasks
-  @Post()
-  createTask(
-    @Body('title') title: string,
-    @Body('description') description: string,
-  ) {
-    // @Body('title') extrae solo el título de lo que envíe el usuario
-    return this.tasksService.createTask(title, description);
+  @Get(':id')
+  getTaskById(@Param('id', ParseIntPipe) id: number) {
+    return this.tasksService.getTaskById(id);
   }
-  @Post('complete')
-  completeTask(@Body('id') id: number) {
+
+  @Post()
+  createTask(@Body() createTaskDto: CreateTaskDto) {
+    return this.tasksService.createTask(createTaskDto);
+  }
+
+  @Patch(':id')
+  completeTask(@Param('id', ParseIntPipe) id: number) {
     return this.tasksService.completeTask(id);
+  }
+
+  @Patch(':id/uncomplete')
+  uncompleteTask(@Param('id', ParseIntPipe) id: number) {
+    return this.tasksService.uncompleteTask(id);
   }
 }
