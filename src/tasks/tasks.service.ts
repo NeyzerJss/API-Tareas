@@ -7,8 +7,11 @@ export class TasksService {
   private tasks: Task[] = [];
   private nextId = 1;
 
-  getAllTasks(): Task[] {
-    return this.tasks;
+  getAllTasks(completed?: boolean): Task[] {
+    if (completed === undefined) {
+      return this.tasks;
+    }
+    return this.tasks.filter((t) => t.completed === completed);
   }
 
   getTaskById(id: number): Task {
@@ -46,5 +49,14 @@ export class TasksService {
     }
     task.completed = false;
     return task;
+  }
+
+  deleteTask(id: number): { message: string } {
+    const index = this.tasks.findIndex((t) => t.id === id);
+    if (index === -1) {
+      throw new NotFoundException(`Tarea con id ${id} no encontrada`);
+    }
+    this.tasks.splice(index, 1);
+    return { message: `Tarea ${id} eliminada correctamente` };
   }
 }
