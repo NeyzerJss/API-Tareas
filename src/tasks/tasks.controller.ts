@@ -3,9 +3,12 @@ import {
   Get,
   Post,
   Patch,
+  Delete,
   Param,
+  Query,
   Body,
   ParseIntPipe,
+  ParseBoolPipe,
 } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
@@ -15,8 +18,11 @@ export class TasksController {
   constructor(private tasksService: TasksService) {}
 
   @Get()
-  getAllTasks() {
-    return this.tasksService.getAllTasks();
+  getAllTasks(
+    @Query('completed', new ParseBoolPipe({ optional: true }))
+    completed?: boolean,
+  ) {
+    return this.tasksService.getAllTasks(completed);
   }
 
   @Get(':id')
@@ -37,5 +43,10 @@ export class TasksController {
   @Patch(':id/uncomplete')
   uncompleteTask(@Param('id', ParseIntPipe) id: number) {
     return this.tasksService.uncompleteTask(id);
+  }
+
+  @Delete(':id')
+  deleteTask(@Param('id', ParseIntPipe) id: number) {
+    return this.tasksService.deleteTask(id);
   }
 }
